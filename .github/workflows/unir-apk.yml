@@ -1,0 +1,22 @@
+name: unir-apk
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Unir las partes y reemplazar Arem-Cliente.apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release download cliente --repo "$GITHUB_REPOSITORY" --pattern 'part*' --dir partes --clobber
+          ls -l partes
+          cat partes/part1 partes/part2 > Arem-Cliente.apk
+          ls -l Arem-Cliente.apk
+          sha256sum Arem-Cliente.apk
+          test "$(stat -c%s Arem-Cliente.apk)" = "30609282"
+          test "$(sha256sum Arem-Cliente.apk | cut -d' ' -f1)" = "9e6bcf1d3bf87da23d098ad46b5b9eaad44d78f3f3fdb1d48f0f196708b81b58"
+          gh release upload cliente Arem-Cliente.apk --clobber --repo "$GITHUB_REPOSITORY"
